@@ -20,9 +20,11 @@ namespace BusinessLogicLayer
         {
             Guid id = await base.Add(entity);
             Booking booking = await _bookingDL.GetByIdAsync(id);
-
-            Payment payment = GenerateBookingPayment(booking);
-            await _paymentDL.Add(payment);
+            if (booking.BookingType == CommonDataLayer.Enum.BookingType.Daily)
+            {
+                Payment payment = GenerateBookingPayment(booking);
+                await _paymentDL.Add(payment);
+            }
 
             return id;
         }
