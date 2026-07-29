@@ -7,6 +7,9 @@ namespace BusinessLogicLayer
 {
     public interface IContractBL : IBaseBL<Contract>
     {
-        Guid UpdateResidentToContract(ContractResident contractResident);
+        Task<Guid> AddOrRestoreResidentToContract(
+            ContractResident contractResident);
+
+        Task<Guid> UpdateResidentToContract(ContractResident contractResident);
     }
 }

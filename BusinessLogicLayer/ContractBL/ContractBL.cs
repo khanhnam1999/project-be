@@ -11,9 +11,17 @@ namespace BusinessLogicLayer
             _contracDL = contracDL;
         }
 
-        public Guid UpdateResidentToContract(ContractResident contractResident)
+        public async Task<Guid> AddOrRestoreResidentToContract(
+            ContractResident contractResident)
         {
-            return _contracDL.UpdateResidentToContract(contractResident);
+            return await _contracDL
+                .AddOrRestoreResidentToContract(contractResident);
+        }
+
+        public async Task<Guid> UpdateResidentToContract(
+            ContractResident contractResident)
+        {
+            return await _contracDL.UpdateResidentToContract(contractResident);
         }
     }
 }

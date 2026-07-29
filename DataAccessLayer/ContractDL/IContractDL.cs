@@ -7,7 +7,10 @@ namespace DataAccessLayer
 {
     public interface IContractDL : IBaseDL<Contract>
     {
-        Guid UpdateResidentToContract(ContractResident contractResident);
+        Task<Guid> AddOrRestoreResidentToContract(
+            ContractResident contractResident);
+
+        Task<Guid> UpdateResidentToContract(ContractResident contractResident);
 
         Task<List<Contract>> GetListContractsWithoutCashType();
     }

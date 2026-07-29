@@ -10,11 +10,9 @@ namespace ApartmentsManagement.Ntier.Controllers
     public class ContractsController : BasesController<Contract>
     {
         private readonly IContractBL _contractBL;
-        private readonly IBaseBL<ContractResident> _contractResidentBL;
-        public ContractsController(IContractBL contractBL, IBaseBL<ContractResident> contractResidentBL) : base(contractBL)
+        public ContractsController(IContractBL contractBL) : base(contractBL)
         {
             _contractBL = contractBL;
-            _contractResidentBL = contractResidentBL;
         }
 
         [Authorize]
@@ -23,7 +21,10 @@ namespace ApartmentsManagement.Ntier.Controllers
         {
             try
             {
-                Guid result = await _contractResidentBL.Add(contractResident);
+                // Thêm mới hoặc khôi phục liên kết đã xóa mềm để không bị
+                // lỗi trùng khóa kép ContractId và ResidentId.
+                Guid result = await _contractBL
+                    .AddOrRestoreResidentToContract(contractResident);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -34,11 +35,13 @@ namespace ApartmentsManagement.Ntier.Controllers
 
         [Authorize]
         [HttpPost("updateResidentToContract")]
-        public IActionResult UpdateResidentToContract([FromBody] ContractResident contractResident)
+        public async Task<IActionResult> UpdateResidentToContract(
+            [FromBody] ContractResident contractResident)
         {
             try
             {
-                Guid result = _contractBL.UpdateResidentToContract(contractResident);
+                Guid result = await _contractBL
+                    .UpdateResidentToContract(contractResident);
                 return Ok(result);
             }
             catch (Exception ex)
