@@ -22,7 +22,7 @@ namespace DataAccessLayer
         T GetById(Guid id);
 
         // Thêm mới
-        Guid Add(T entity);
+        Task<Guid> Add(T entity);
 
         // Cập nhật
         Guid Update(Guid id, T entity);

@@ -19,11 +19,11 @@ namespace ApartmentsManagement.Ntier.Controllers
 
         [Authorize]
         [HttpPost("addResidentToContract")]
-        public IActionResult AddResidentToContract([FromBody] ContractResident contractResident)
+        public async Task<IActionResult> AddResidentToContract([FromBody] ContractResident contractResident)
         {
             try
             {
-                Guid result = _contractResidentBL.Add(contractResident);
+                Guid result = await _contractResidentBL.Add(contractResident);
                 return Ok(result);
             }
             catch (Exception ex)

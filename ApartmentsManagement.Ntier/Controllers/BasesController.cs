@@ -44,11 +44,11 @@ namespace ApartmentsManagement.Ntier.Controllers
 
         [Authorize]
         [HttpPost]
-        public IActionResult Add([FromBody] T data)
+        public async Task<IActionResult> Add([FromBody] T data)
         {
             try
             {
-                Guid id = _baseBL.Add(data);
+                Guid id = await _baseBL.Add(data);
                 return CreatedAtAction(nameof(Add), id);
             }
             catch (Exception ex)

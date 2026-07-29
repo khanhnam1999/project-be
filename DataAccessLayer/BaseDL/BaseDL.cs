@@ -18,10 +18,10 @@ namespace DataAccessLayer
             _dbSet = condoContext.Set<T>();
         }
 
-        public Guid Add(T entity)
+        public async Task<Guid> Add(T entity)
         {
-            _dbSet.Add(entity);
-            _context.SaveChanges();
+            await _dbSet.AddRangeAsync(entity);
+            await _context.SaveChangesAsync();
             return GetPrimaryKeyValue(entity);
         }
 

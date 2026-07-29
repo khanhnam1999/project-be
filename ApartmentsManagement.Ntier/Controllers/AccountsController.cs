@@ -36,10 +36,10 @@ namespace ApartmentsManagement.Ntier.Controllers
         }
 
         [HttpPost("register")]
-        public IActionResult Register([FromBody] Account account) {
+        public async Task<IActionResult> Register([FromBody] Account account) {
             try
             {
-                Guid id = _accountBL.Add(account);
+                Guid id = await _accountBL.Add(account);
                 return Ok(id);
             }
             catch (DbUpdateException ex)

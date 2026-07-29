@@ -59,36 +59,7 @@ namespace BusinessLogicLayer
             List<Booking> bookings = await _bookingDL.GetListBookingsUnPaid();
             foreach (Booking booking in bookings)
             {
-                Payment payment = new Payment();
-                Service service = booking.Service;
-
-                payment.Title = $"Đóng phí dịch vụ ${service.Name}";
-                payment.ResidentId = booking.ResidentId;
-                payment.BookingId = booking.BookingId;
-                payment.PaymentType = PaymentType.Service;
-                int days = (booking.EndDate - booking.StartDate).Days + 1;
-
-                if (booking.BookingType == BookingType.Monthly)
-                {
-                    int daysInMonth = DateTime.DaysInMonth(booking.EndDate.Year, booking.EndDate.Month);
-                    if (days < daysInMonth)
-                    {
-                        payment.Amount = ((decimal)days / daysInMonth) * service.MonthlyPrice;
-                    }
-                    else if (days == daysInMonth)
-                    {
-                        payment.Amount = service.MonthlyPrice;
-                    }
-                    else
-                    {
-                        int leftDays = days - daysInMonth;
-                        payment.Amount = service.MonthlyPrice + ((decimal)leftDays / daysInMonth) * service.MonthlyPrice;
-                    }
-                }
-                else
-                {
-                    payment.Amount = service.Price * days;
-                }
+                Payment payment = GenerateBookingPayment(booking);
 
                 payments.Add(payment);
             }

@@ -9,9 +9,22 @@ namespace BusinessLogicLayer
     public class BookingBL : BaseBL<Booking>, IBookingBL
     {
         private readonly IBookingDL _bookingDL;
-        public BookingBL(IBookingDL bookingDL) : base(bookingDL)
+        private readonly IPaymentDL _paymentDL;
+        public BookingBL(IBookingDL bookingDL, IPaymentDL paymentDL) : base(bookingDL)
         {
             _bookingDL = bookingDL;
+            _paymentDL = paymentDL;
+        }
+
+        public override async Task<Guid> Add(Booking entity)
+        {
+            Guid id = await base.Add(entity);
+            Booking booking = await _bookingDL.GetByIdAsync(id);
+
+            Payment payment = GenerateBookingPayment(booking);
+            await _paymentDL.Add(payment);
+
+            return id;
         }
     }
 }

@@ -125,5 +125,10 @@ namespace DataAccessLayer
                 Amount = amount
             };
         }
+
+        public async Task<Booking> GetByIdAsync(Guid id)
+        {
+            return await _dbSet.Where(x => !x.IsDeleted).FirstOrDefaultAsync(x => x.BookingId == id);
+        }
     }
 }
