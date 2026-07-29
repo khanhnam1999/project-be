@@ -16,26 +16,37 @@ namespace DataAccessLayer
 
         public override FilterResult<Incident> FilterData(FilterData filterData)
         {
-            var query = _dbSet.AsQueryable();
+            var query = _dbSet
+                .Where(x => !x.IsDeleted)
+                .AsQueryable();
 
             query = query.Include(x => x.Apartment)
                 .Include(a => a.Resident)
                     .ThenInclude(ax => ax.Account);
 
-            if (filterData.Conditions.Any())
+            query = ApplyOrdering(
+                query,
+                filterData.SortName,
+                filterData.SortMethod);
+
+            if (filterData.Conditions?.Any() == true)
             {
                 foreach (var condition in filterData.Conditions)
                 {
                     if (condition.Key == "Status")
                     {
-                        query = query.Where(r => r.Status == condition.IncidentStatusValue);
+                        if (condition.IncidentStatusValue.HasValue)
+                        {
+                            query = query.Where(r =>
+                                r.Status == condition.IncidentStatusValue.Value);
+                        }
                     }
                     else if (condition.GuidValue != null)
                     {
                         var lambda = CreateLambda(condition.Key, condition.GuidValue);
                         query = query.Where(lambda);
                     }
-                    else
+                    else if (condition.Value != null)
                     {
                         var lambda = CreateLambda(condition.Key, condition.Value, "Contains");
                         query = query.Where(lambda);

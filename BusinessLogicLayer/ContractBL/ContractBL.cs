@@ -11,6 +11,12 @@ namespace BusinessLogicLayer
             _contracDL = contracDL;
         }
 
+        public Guid AddOrRestoreResidentToContract(
+            ContractResident contractResident)
+        {
+            return _contracDL.AddOrRestoreResidentToContract(contractResident);
+        }
+
         public Guid UpdateResidentToContract(ContractResident contractResident)
         {
             return _contracDL.UpdateResidentToContract(contractResident);

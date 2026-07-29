@@ -23,7 +23,8 @@ namespace ApartmentsManagement.Ntier.Controllers
         {
             try
             {
-                Guid result = _contractResidentBL.Add(contractResident);
+                Guid result =
+                    _contractBL.AddOrRestoreResidentToContract(contractResident);
                 return Ok(result);
             }
             catch (Exception ex)
