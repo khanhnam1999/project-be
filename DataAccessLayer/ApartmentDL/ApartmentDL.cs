@@ -44,9 +44,11 @@ namespace DataAccessLayer
 
             results.EmptyCount = await _dbSet.CountAsync(a => !a.IsDeleted && a.Status == ApartmentStatusEnum.Available);
             results.MaintenanceCount = await _dbSet.CountAsync(a => !a.IsDeleted && a.Status == ApartmentStatusEnum.Maintenance);
-            results.OwnedCount = await _dbSetContract.CountAsync(a => !a.IsDeleted && a.Type == ContractTypeEnum.Cash);
-            results.RentedCount = await _dbSetContract.CountAsync(a => !a.IsDeleted && a.Type == ContractTypeEnum.Rental);
             results.TotalCount = await _dbSet.CountAsync(a => !a.IsDeleted);
+
+            var query = _dbSetContract.Where(x => !x.IsDeleted && !x.Apartment.IsDeleted);
+            results.OwnedCount = await query.CountAsync(a => a.Type == ContractTypeEnum.Cash);
+            results.RentedCount = await query.CountAsync(a => a.Type == ContractTypeEnum.Rental);
 
             return results;
         }

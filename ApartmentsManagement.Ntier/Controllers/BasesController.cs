@@ -14,7 +14,7 @@ namespace ApartmentsManagement.Ntier.Controllers
 
         public BasesController(IBaseBL<T> baseBL) => _baseBL = baseBL;
 
-        [Authorize]
+        //[Authorize]
         [HttpPost("filter")]
         public IActionResult FilterData([FromBody] FilterData filterData)
         {
