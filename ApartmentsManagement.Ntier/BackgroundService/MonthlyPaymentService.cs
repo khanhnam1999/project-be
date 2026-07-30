@@ -31,6 +31,7 @@ public class MonthlyPaymentService : BackgroundService
                 using (var scope = _scopeFactory.CreateScope())
                 {
                     var paymentBL = scope.ServiceProvider.GetRequiredService<IPaymentBL>();
+                    var residentBL = scope.ServiceProvider.GetRequiredService<IResidentBL>();
                     var hubContext = scope.ServiceProvider.GetRequiredService<IHubContext<NotificationHub>>();
 
                     try
@@ -38,7 +39,16 @@ public class MonthlyPaymentService : BackgroundService
                         List<Payment> payments = await paymentBL.GeneratePayments();
                         foreach (Payment payment in payments)
                         {
-                            await hubContext.Clients.User(payment.ResidentId.ToString()).SendAsync("Payment", payment.PaymentId, payment.Title);
+                            var resident = residentBL.GetById(payment.ResidentId);
+                            if (resident == null) continue;
+
+                            // SignalR định danh người nhận bằng AccountId trong JWT.
+                            await hubContext.Clients
+                                .User(resident.AccountId.ToString())
+                                .SendAsync(
+                                    "Payment",
+                                    payment.PaymentId,
+                                    payment.Title);
                         }
                     }
                     catch (Exception ex)

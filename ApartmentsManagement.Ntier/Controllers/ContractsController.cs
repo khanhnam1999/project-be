@@ -2,6 +2,7 @@
 using CommonDataLayer.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 
 namespace ApartmentsManagement.Ntier.Controllers
 {
@@ -10,9 +11,17 @@ namespace ApartmentsManagement.Ntier.Controllers
     public class ContractsController : BasesController<Contract>
     {
         private readonly IContractBL _contractBL;
-        public ContractsController(IContractBL contractBL) : base(contractBL)
+        private readonly IResidentBL _residentBL;
+        private readonly IHubContext<NotificationHub> _hubContext;
+
+        public ContractsController(
+            IContractBL contractBL,
+            IResidentBL residentBL,
+            IHubContext<NotificationHub> hubContext) : base(contractBL)
         {
             _contractBL = contractBL;
+            _residentBL = residentBL;
+            _hubContext = hubContext;
         }
 
         [Authorize]
@@ -25,6 +34,7 @@ namespace ApartmentsManagement.Ntier.Controllers
                 // lỗi trùng khóa kép ContractId và ResidentId.
                 Guid result = await _contractBL
                     .AddOrRestoreResidentToContract(contractResident);
+                await NotifyApartmentChanged(contractResident);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -42,11 +52,31 @@ namespace ApartmentsManagement.Ntier.Controllers
             {
                 Guid result = await _contractBL
                     .UpdateResidentToContract(contractResident);
+                await NotifyApartmentChanged(contractResident);
                 return Ok(result);
             }
             catch (Exception ex)
             {
                 return StatusCode(500, ex.Message);
+            }
+        }
+
+        private async Task NotifyApartmentChanged(
+            ContractResident contractResident)
+        {
+            try
+            {
+                var resident = _residentBL.GetById(contractResident.ResidentId);
+                if (resident == null) return;
+
+                await _hubContext.Clients
+                    .User(resident.AccountId.ToString())
+                    .SendAsync("ApartmentUpdated", contractResident.ContractId);
+            }
+            catch (Exception ex)
+            {
+                // Client offline không được làm thay đổi hợp đồng thất bại.
+                Console.WriteLine($"Cannot send ApartmentUpdated: {ex.Message}");
             }
         }
     }

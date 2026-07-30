@@ -98,6 +98,22 @@ builder.Services.AddAuthentication(x =>
         ValidateAudience = false,
         ValidateIssuer = false
     };
+
+    // SignalR WebSocket gửi JWT qua query access_token thay vì header.
+    x.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            var path = context.HttpContext.Request.Path;
+
+            if (!string.IsNullOrEmpty(accessToken) &&
+                path.StartsWithSegments("/notificationHub"))
+                context.Token = accessToken;
+
+            return Task.CompletedTask;
+        }
+    };
 });
 
 

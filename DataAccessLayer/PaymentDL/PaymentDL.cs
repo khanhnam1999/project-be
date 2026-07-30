@@ -39,6 +39,36 @@ namespace DataAccessLayer
                 {
                     query = query.Where(p => p.PaymentMethod == condition.PaymentStatusValue);
                 }
+                else if (condition.Key == "ResidentName" && !string.IsNullOrWhiteSpace(condition.Value))
+                {
+                    // Tìm trực tiếp theo họ tên tài khoản của cư dân gắn với hóa đơn.
+                    var residentName = condition.Value.Trim();
+                    query = query.Where(p =>
+                        p.Resident != null &&
+                        p.Resident.Account != null &&
+                        p.Resident.Account.FullName.Contains(residentName));
+                }
+                else if (condition.Key == "PaymentInfo" && !string.IsNullOrWhiteSpace(condition.Value))
+                {
+                    // "Thông tin thanh toán" bao gồm cả tiêu đề và mô tả để người dùng dễ tìm.
+                    var paymentInfo = condition.Value.Trim();
+                    query = query.Where(p =>
+                        p.Title.Contains(paymentInfo) ||
+                        p.Description.Contains(paymentInfo));
+                }
+                else if (condition.Key == "PaymentDateFrom" &&
+                         DateTime.TryParse(condition.Value, out var paymentDate))
+                {
+                    var startOfDay = paymentDate.Date;
+                    query = query.Where(p => p.PaymentDate >= startOfDay);
+                }
+                else if (condition.Key == "PaymentDateTo" &&
+                         DateTime.TryParse(condition.Value, out var paymentDateTo))
+                {
+                    // Cộng một ngày và dùng dấu nhỏ hơn để lấy trọn ngày kết thúc.
+                    var endOfDay = paymentDateTo.Date.AddDays(1);
+                    query = query.Where(p => p.PaymentDate < endOfDay);
+                }
                 else if (condition.GuidValue.HasValue)
                 {
                     query = query.Where(CreateLambda(condition.Key, condition.GuidValue.Value));

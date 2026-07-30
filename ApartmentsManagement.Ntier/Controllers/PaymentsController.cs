@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.AspNetCore.Authorization;
 using CommonDataLayer.DTO;
 using System.Security.Claims;
+using Microsoft.AspNetCore.SignalR;
 
 namespace ApartmentsManagement.Ntier.Controllers
 {
@@ -14,9 +15,14 @@ namespace ApartmentsManagement.Ntier.Controllers
     public class PaymentsController : ControllerBase
     {
         private readonly IPaymentBL _paymentBL;
-        public PaymentsController(IPaymentBL paymentBL)
+        private readonly IHubContext<NotificationHub> _hubContext;
+
+        public PaymentsController(
+            IPaymentBL paymentBL,
+            IHubContext<NotificationHub> hubContext)
         {
             _paymentBL = paymentBL;
+            _hubContext = hubContext;
         }
 
         [Authorize(Roles = "Owner,Onwer,Staff")]
@@ -42,7 +48,18 @@ namespace ApartmentsManagement.Ntier.Controllers
 
         [Authorize(Roles = "Owner,Onwer,Staff")]
         [HttpPost("delete")]
-        public IActionResult Delete([FromBody] List<Guid> ids) => Ok(_paymentBL.Delete(ids));
+        public async Task<IActionResult> Delete([FromBody] List<Guid> ids)
+        {
+            var deletedCount = _paymentBL.Delete(ids);
+
+            // Báo cho ứng dụng cư dân tải lại hóa đơn ngay sau khi dashboard xóa mềm.
+            await _hubContext.Clients.All.SendAsync(
+                "Payment",
+                ids,
+                "Danh sách hóa đơn đã được cập nhật");
+
+            return Ok(deletedCount);
+        }
 
         [Authorize(Roles = "Owner,Onwer,Staff")]
         [HttpPost("restore")]

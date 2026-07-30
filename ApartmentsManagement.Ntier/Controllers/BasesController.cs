@@ -74,7 +74,7 @@ namespace ApartmentsManagement.Ntier.Controllers
 
         [Authorize]
         [HttpPut("{id}")]
-        public IActionResult Update([FromRoute] Guid id, [FromBody] T data)
+        public virtual IActionResult Update([FromRoute] Guid id, [FromBody] T data)
         {
             try
             {
