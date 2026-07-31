@@ -20,13 +20,13 @@ public class MonthlyPaymentService : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-
         while (!stoppingToken.IsCancellationRequested)
         {
             var now = DateTime.Now;
 
-            // Kiểm tra nếu là ngày mùng 1 và đúng 0h
-            if (now.Day == 1 && now.Hour == 0)
+            // Trong kỳ 1-10, bổ sung hóa đơn còn thiếu ngay cả khi server
+            // không chạy đúng 00:00 ngày đầu tháng.
+            if (now.Day <= 10)
             {
                 using (var scope = _scopeFactory.CreateScope())
                 {
@@ -56,15 +56,9 @@ public class MonthlyPaymentService : BackgroundService
                         Console.WriteLine($"Lỗi khi tạo payment: {ex.Message}");
                     }
                 }
-                    // Logic tạo ticket payment
-                    Console.WriteLine("Tạo ticket payment ngày mùng 1");
-
-                // Chờ 1 phút để tránh chạy nhiều lần trong cùng giờ
-                await Task.Delay(TimeSpan.FromHours(1), stoppingToken);
             }
 
-
-            // Kiểm tra mỗi phút
+            // Kiểm tra lại mỗi giờ; truy vấn theo tháng ngăn tạo trùng hóa đơn.
             await Task.Delay(TimeSpan.FromHours(1), stoppingToken);
         }
     }

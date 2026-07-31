@@ -36,23 +36,39 @@ namespace BusinessLogicLayer
         public async Task<List<Payment>> GeneratePayments()
         {
             List<Payment> payments = new List<Payment>();
+            var now = DateTime.Now;
+            var periodStart = new DateTime(now.Year, now.Month, 1);
+            var periodEnd = periodStart.AddMonths(1);
+            var paymentDeadline = new DateTime(now.Year, now.Month, 10, 23, 59, 59);
 
-            // Tạo danh sách hóa đơn đóng tiền thuê nhà
+            // Bổ sung hóa đơn thuê còn thiếu của tháng hiện tại.
             List<Contract> contracts = await _contractDL.GetListContractsWithoutCashType();
             foreach (Contract contract in contracts)
             {
-                Payment payment = new Payment();
-                Apartment apartment = contract.Apartment;
+                if (await _paymentDL.RentPaymentExistsAsync(
+                    contract.ContractId, periodStart, periodEnd))
+                    continue;
 
-                ContractResident contractResident = contract.ContractResidents.FirstOrDefault(x => x.ResidentType == ResidentTypeEnum.HomeOwner);
+                Apartment? apartment = contract.Apartment;
+                ContractResident? contractResident = contract.ContractResidents?
+                    .FirstOrDefault(x => x.ResidentType == ResidentTypeEnum.HomeOwner);
 
-                payment.Title = $"Đóng tiền căn hộ {apartment.RoomNumber}";
-                payment.ResidentId = contractResident.ResidentId;
-                payment.ContractId = contractResident.ContractId;
-                payment.Amount = apartment.RentPrice;
-                payment.PaymentType = PaymentType.Rent;
-                payment.Description = $"Bạn có lịch đóng tiền thuê căn hộ {apartment.RoomNumber} từ ngày hôm nay đến ngày mùng 10";
-                payments.Add(payment);
+                // Hợp đồng chưa đủ liên kết thì bỏ qua thay vì làm dừng cả tác vụ.
+                if (apartment == null || contractResident == null)
+                    continue;
+
+                payments.Add(new Payment
+                {
+                    Title = $"Đóng tiền căn hộ {apartment.RoomNumber}",
+                    ResidentId = contractResident.ResidentId,
+                    ContractId = contract.ContractId,
+                    Amount = apartment.RentPrice,
+                    PaymentType = PaymentType.Rent,
+                    PaymentStatus = PaymentStatus.Pending,
+                    PaymentDeadline = paymentDeadline,
+                    Description =
+                        $"Tiền thuê căn hộ {apartment.RoomNumber} tháng {now:MM/yyyy}, hạn thanh toán ngày 10/{now:MM/yyyy}"
+                });
             }
 
             // Tạo danh sách hóa đơn sử dụng dịch vụ

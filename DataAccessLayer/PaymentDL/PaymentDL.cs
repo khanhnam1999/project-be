@@ -25,6 +25,17 @@ namespace DataAccessLayer
             await _condoContext.SaveChangesAsync();
         }
 
+        public Task<bool> RentPaymentExistsAsync(
+            Guid contractId, DateTime periodStart, DateTime periodEnd)
+        {
+            return _dbSet.AnyAsync(payment =>
+                !payment.IsDeleted &&
+                payment.PaymentType == PaymentType.Rent &&
+                payment.ContractId == contractId &&
+                payment.CreatedDate >= periodStart &&
+                payment.CreatedDate < periodEnd);
+        }
+
         public FilterResult<PaymentListDto> FilterPayments(FilterData filterData)
         {
             var query = _dbSet

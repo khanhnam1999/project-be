@@ -7,6 +7,8 @@ namespace DataAccessLayer
     public interface IPaymentDL : IBaseDL<Payment>
     {
         Task AddPaymentsAsync(List<Payment> payments);
+        Task<bool> RentPaymentExistsAsync(
+            Guid contractId, DateTime periodStart, DateTime periodEnd);
         FilterResult<PaymentListDto> FilterPayments(FilterData filterData);
 
         Task<List<PaymentReportDto>> GetReportByMonthly(DateTime startDate, DateTime endDate);
